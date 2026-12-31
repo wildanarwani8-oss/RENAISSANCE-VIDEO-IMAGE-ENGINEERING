@@ -1,0 +1,407 @@
+package id.renaissance.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val themePreferences = ThemePreferenceRepository(applicationContext)
+        val ainunDrafts = AinunDraftRepository(applicationContext)
+        setContent {
+            val savedThemeId by themePreferences.themeId.collectAsStateWithLifecycle(
+                initialValue = ThemePreset.RENAISSANCE_COSMIC_INTELLIGENCE.id
+            )
+            var previewThemeId by remember { mutableStateOf<String?>(null) }
+            val activePreset = ThemePreset.fromId(savedThemeId)
+            val renderedPreset = previewThemeId?.let(ThemePreset::fromId) ?: activePreset
+            val scope = rememberCoroutineScope()
+
+            RenaissanceTheme(preset = renderedPreset) {
+                RenaissanceApp(
+                    activePreset = activePreset,
+                    ainunDrafts = ainunDrafts,
+                    previewThemeId = previewThemeId,
+                    onPreviewTheme = { previewThemeId = it },
+                    onApplyTheme = { presetId ->
+                        scope.launch {
+                            themePreferences.setTheme(presetId)
+                            previewThemeId = null
+                        }
+                    },
+                    onCancelTheme = { previewThemeId = null }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RenaissanceApp(
+    activePreset: ThemePreset,
+    ainunDrafts: AinunDraftRepository,
+    previewThemeId: String?,
+    onPreviewTheme: (String) -> Unit,
+    onApplyTheme: (String) -> Unit,
+    onCancelTheme: () -> Unit
+) {
+    val destinations = listOf(
+        "Beranda" to "⌂",
+        "Akademi" to "A",
+        "AINUN" to "✦",
+        "Studio" to "▣",
+        "Ruang Saya" to "●"
+    )
+    var selectedDestination by remember { mutableStateOf("Beranda") }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                destinations.forEach { (label, symbol) ->
+                    NavigationBarItem(
+                        selected = selectedDestination == label,
+                        onClick = { selectedDestination = label },
+                        icon = { Text(symbol, fontSize = 18.sp) },
+                        label = { Text(label, fontSize = 9.sp, maxLines = 1) }
+                    )
+                }
+            }
+        }
+    ) { contentPadding ->
+        Box(modifier = Modifier.fillMaxSize().padding(contentPadding)) {
+            if (selectedDestination == "Beranda") {
+                RenaissanceHome(onNavigate = { selectedDestination = it })
+            } else {
+                DestinationScreen(
+                    destination = selectedDestination,
+                    ainunDrafts = ainunDrafts,
+                    activePreset = activePreset,
+                    previewThemeId = previewThemeId,
+                    onPreviewTheme = onPreviewTheme,
+                    onApplyTheme = onApplyTheme,
+                    onCancelTheme = onCancelTheme
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DestinationScreen(
+    destination: String,
+    ainunDrafts: AinunDraftRepository,
+    activePreset: ThemePreset,
+    previewThemeId: String?,
+    onPreviewTheme: (String) -> Unit,
+    onApplyTheme: (String) -> Unit,
+    onCancelTheme: () -> Unit
+) {
+    when (destination) {
+        "AINUN" -> {
+            // Keep AINUN's own scroll container outside the generic destination scroller.
+            AinunInteractionScreen(repository = ainunDrafts)
+        }
+        "Ruang Saya" -> {
+            ThemeSettingsScreen(
+                activePreset = activePreset,
+                previewThemeId = previewThemeId,
+                onPreviewTheme = onPreviewTheme,
+                onApplyTheme = onApplyTheme,
+                onCancelTheme = onCancelTheme
+            )
+        }
+        else -> {
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Column(
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text("RENAISSANCE  /  $destination".uppercase(), color = MaterialTheme.colorScheme.primary, fontSize = 9.sp, letterSpacing = 2.sp)
+                    Text(destination, color = MaterialTheme.colorScheme.onBackground, fontFamily = FontFamily.Serif, fontSize = 30.sp)
+                    Text(
+                        "Navigasi $destination sudah aktif. Konten modul akan diintegrasikan bertahap sesuai arsitektur CP-R2.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, lineHeight = 21.sp
+                    )
+                }
+            }
+        }
+    }
+}
+@Composable
+private fun ThemeSettingsScreen(
+    activePreset: ThemePreset,
+    previewThemeId: String?,
+    onPreviewTheme: (String) -> Unit,
+    onApplyTheme: (String) -> Unit,
+    onCancelTheme: () -> Unit
+) {
+    val selectedId = previewThemeId ?: activePreset.id
+    val hasPendingPreview = previewThemeId != null && previewThemeId != activePreset.id
+
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text("RUANG SAYA  /  PREFERENSI", color = MaterialTheme.colorScheme.primary, fontSize = 9.sp, letterSpacing = 2.sp)
+            Text("Tampilan & Tema", color = MaterialTheme.colorScheme.onBackground, fontFamily = FontFamily.Serif, fontSize = 29.sp)
+            Text(
+                "Pilih suasana visual Renaissance. Tema mengubah tampilan, bukan navigasi, data, atau kemampuan aplikasi.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, lineHeight = 20.sp
+            )
+            ThemePreset.entries.forEach { preset ->
+                val isActive = preset.id == activePreset.id
+                val isPreviewed = preset.id == selectedId
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            width = if (isPreviewed) 2.dp else 1.dp,
+                            color = if (isPreviewed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                        .clickable { onPreviewTheme(preset.id) }
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(preset.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                        Text(
+                            when {
+                                isActive && isPreviewed -> "AKTIF"
+                                isPreviewed -> "PRATINJAU"
+                                isActive -> "TEMA AKTIF"
+                                else -> "PILIH"
+                            },
+                            color = if (isPreviewed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 8.sp,
+                            letterSpacing = 1.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(preset.tokens.background, preset.tokens.surface, preset.tokens.primary, preset.tokens.secondary, preset.tokens.outline).forEach { swatch ->
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(24.dp)
+                                    .background(swatch, RoundedCornerShape(5.dp))
+                                    .border(1.dp, preset.tokens.outline.copy(alpha = 0.65f), RoundedCornerShape(5.dp))
+                            )
+                        }
+                    }
+                    Text(preset.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 17.sp)
+                }
+            }
+            if (hasPendingPreview) {
+                Text(
+                    "Pratinjau sementara. Terapkan untuk menyimpan pilihan, atau batalkan untuk kembali ke tema aktif.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 17.sp
+                )
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(
+                    onClick = onCancelTheme,
+                    enabled = previewThemeId != null,
+                    modifier = Modifier.weight(1f)
+                ) { Text("Batal") }
+                Button(
+                    onClick = { onApplyTheme(selectedId) },
+                    enabled = hasPendingPreview,
+                    modifier = Modifier.weight(1f)
+                ) { Text("Terapkan Tema") }
+            }
+            Text(
+                "Preferensi disimpan di perangkat dan tetap tersedia saat offline.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 16.sp
+            )
+        }
+    }
+}
+
+@Composable
+private fun RenaissanceHome(onNavigate: (String) -> Unit) {
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .background(MaterialTheme.colorScheme.background).padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp)
+        ) {
+            BrandHeader()
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("LYCEUM  /  BERANDA", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, letterSpacing = 2.sp)
+                Text("Ruang tumbuh dan berkarya", color = MaterialTheme.colorScheme.onBackground, fontFamily = FontFamily.Serif, fontSize = 15.sp)
+            }
+            HeroPanel()
+            OverviewStrip()
+            Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Text("YOUR WORLD, YOUR JOURNEY", color = MaterialTheme.colorScheme.primary, fontSize = 9.sp, letterSpacing = 2.1.sp, fontWeight = FontWeight.Bold)
+                Text("Pilih ruang perjalananmu", color = MaterialTheme.colorScheme.onBackground, fontFamily = FontFamily.Serif, fontSize = 27.sp, lineHeight = 32.sp)
+                Text("Tiga ruang untuk belajar, mencipta, dan bertumbuh.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 19.sp)
+                SpaceCard("01", "ACADEMIC", "Academic & Learning", "Ruang belajar, mengajar, dan bertumbuh bersama.") { onNavigate("Akademi") }
+                SpaceCard("02", "CREATE & PLAY", "Faber Ludens", "Ruang eksplorasi, kreativitas, dan pengalaman belajar.") { onNavigate("Studio") }
+                SpaceCard("03", "PRODUCTION", "Studio & Virtual Classroom", "Ruang produksi konten dan pembelajaran virtual.") { onNavigate("Studio") }
+            }
+            AinunPanel()
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                    .border(1.dp, MaterialTheme.colorScheme.outline).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Text("IDENTITAS EKOSISTEM", color = MaterialTheme.colorScheme.primary, fontSize = 9.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+                Text("LYCEUM | IX — Imperial Academy", color = MaterialTheme.colorScheme.onBackground, fontFamily = FontFamily.Serif, fontSize = 16.sp)
+                Text("Human dignity · Lifelong learning · Meaningful creation", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 16.sp)
+            }
+            Text("RENAISSANCE  ·  ANDROID FOUNDATION", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, letterSpacing = 1.2.sp,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun BrandHeader() {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier.size(42.dp).border(1.dp, MaterialTheme.colorScheme.primary),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("L", color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Serif, fontSize = 27.sp)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("LYCEUM  |  IX", color = MaterialTheme.colorScheme.onBackground, fontSize = 13.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Bold)
+            Text("IMPERIAL ACADEMY", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 8.sp, letterSpacing = 2.sp)
+        }
+        Spacer(Modifier.weight(1f))
+        Box(
+            modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape).padding(horizontal = 11.dp, vertical = 7.dp)
+        ) { Text("PREVIEW", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 8.sp, letterSpacing = 1.1.sp) }
+    }
+}
+
+@Composable
+private fun HeroPanel() {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .background(Brush.radialGradient(listOf(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.background)))
+            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.34f), RoundedCornerShape(2.dp))
+            .padding(horizontal = 21.dp, vertical = 25.dp),
+        verticalArrangement = Arrangement.spacedBy(11.dp)
+    ) {
+        Text("THE RENAISSANCE OF LEARNING", color = MaterialTheme.colorScheme.primary, fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+        Text("RENAISSANCE", color = MaterialTheme.colorScheme.onBackground, fontFamily = FontFamily.Serif, fontSize = 30.sp, lineHeight = 35.sp)
+        Text("FABER LUDENS", color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Serif, fontSize = 18.sp, letterSpacing = 2.sp)
+        Text(
+            "Belajar bukan sekadar mengetahui. Belajar adalah menjadi. Temukan ruang untuk belajar, mencipta, dan bertumbuh.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 19.sp
+        )
+        Text("LEARN  ·  CREATE  ·  GROW", color = MaterialTheme.colorScheme.primary, fontSize = 8.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun OverviewStrip() {
+    Row(modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline)) {
+        MetricCell("01", "EKOSISTEM", Modifier.weight(1f))
+        Box(Modifier.width(1.dp).height(82.dp).background(MaterialTheme.colorScheme.outline))
+        MetricCell("03", "RUANG UTAMA", Modifier.weight(1f))
+        Box(Modifier.width(1.dp).height(82.dp).background(MaterialTheme.colorScheme.outline))
+        MetricCell("IX", "IMPERIAL", Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun MetricCell(value: String, label: String, modifier: Modifier) {
+    Column(modifier = modifier.padding(vertical = 13.dp, horizontal = 9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 7.sp, letterSpacing = 1.sp)
+        Text(value, color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Serif, fontSize = 25.sp)
+    }
+}
+
+@Composable
+private fun SpaceCard(number: String, tag: String, title: String, description: String, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).background(MaterialTheme.colorScheme.surface).border(1.dp, MaterialTheme.colorScheme.outline).padding(17.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(number, color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Serif, fontSize = 14.sp)
+            Text(tag, color = MaterialTheme.colorScheme.primary, fontSize = 8.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
+        }
+        Text(title, color = MaterialTheme.colorScheme.onBackground, fontFamily = FontFamily.Serif, fontSize = 20.sp)
+        Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 17.sp)
+        Text("KENALI RUANG  →", color = MaterialTheme.colorScheme.primary, fontSize = 8.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun AinunPanel() {
+    Column(
+        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.34f)).padding(19.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        Text("AINUN CORE", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, letterSpacing = 2.2.sp, fontWeight = FontWeight.Bold)
+        Text("Orkestrasi dan kecerdasan ekosistem", color = MaterialTheme.colorScheme.onBackground, fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 25.sp)
+        Text(
+            "Pusat koordinasi LYCEUM untuk membantu berpikir, merencanakan, dan menghubungkan ruang kerja.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 18.sp
+        )
+        Text("IDENTITAS LOGO ASLI MENUNGGU ASET SUMBER", color = MaterialTheme.colorScheme.primary, fontSize = 7.sp, letterSpacing = 1.sp)
+    }
+}
