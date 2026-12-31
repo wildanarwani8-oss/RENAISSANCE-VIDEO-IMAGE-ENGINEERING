@@ -8,16 +8,26 @@
 - Commit date: 2026-12-23
 - Commit message: `docs(gpu-worker): explain synthetic Kaggle smoke test`
 - Source tree: 165 files total; 74 files under `apps/android/`.
-- Recorded CI evidence: run `51291000055` completed successfully on 2026-12-23. This is historical evidence for that source snapshot, not a current CI result for this repository.
+- Recorded CI evidence: run `51291000055` completed successfully on 2026-12-23. This is historical evidence for that source snapshot, not current CI for this destination.
+
+## Migration result
+
+**Completed on branch `ainun/independent-mvp30-foundation`.**
+
+- All 74 files under `apps/android/` were copied into this repository.
+- Destination file paths and Git blob SHA values were compared against the selected source snapshot; all 74 matched.
+- Product blueprint and MVP30 planning documents were added separately.
+- The original source repository was not modified.
+- No merge into destination `main` has been performed.
 
 ## Migration boundary
 
-The independent product keeps the native Android workspace under `apps/android/` and the relevant Android/character/GPU-worker documentation.
+The independent product keeps the native Android workspace under `apps/android/` and relevant Android/character/GPU-worker documentation.
 
-The following source areas are intentionally not included in the independent product baseline:
+The following source areas were intentionally excluded:
 - The source repository's Next.js learning/academy web application.
 - Its LYCEUM Imperial Academy learning catalogue and learning-progress backend.
-- Source-specific server identity/session/database integration unless separately reviewed and redesigned for RENAISSANCE.
+- Source-specific server identity/session/database integration outside the Android workspace unless separately reviewed and redesigned for RENAISSANCE.
 - Friend's separate persistence-engine branch/workstream `feature/core-01-2-task-persistence`.
 
 This boundary avoids importing unrelated LYCEUM application responsibilities into the independent image/video engineering product.
@@ -32,8 +42,8 @@ This boundary avoids importing unrelated LYCEUM application responsibilities int
 
 ## License and public repository review
 
-The source repository contains a LICENSE file and the destination repository was created with an MIT LICENSE. Before copying any additional third-party model weights, images, datasets, or generated artwork, review the exact license and ownership of each asset. Do not copy secrets, signing keys, user tokens, or private artwork into this public repository.
+The source repository contains a LICENSE file and the destination repository was created with an MIT LICENSE. Before copying any third-party model weights, images, datasets, or generated artwork, review the exact license and ownership of each asset. Do not copy secrets, signing keys, user tokens, or private artwork into this public repository.
 
 ## Verification boundary
 
-This record documents source inspection and the selected migration boundary. It does not claim that the Android project has been rebuilt or tested in the destination repository. Destination CI must run after the code migration is complete.
+The source migration is verified by matching Git blob hashes for the 74 Android files. This does not prove that the destination Android project builds or passes tests. Destination Gradle build and unit-test validation remain pending.

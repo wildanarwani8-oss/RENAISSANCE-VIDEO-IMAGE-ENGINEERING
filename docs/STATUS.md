@@ -1,24 +1,26 @@
 # Checkpoint: Independent Repository Foundation
 
-**Checkpoint:** RENAISSANCE-FOUNDATION-01  
+**Checkpoint:** RENAISSANCE-FOUNDATION-02  
 **Date:** 2026-12-31  
-**Status:** FOUNDATION DOCUMENTATION PREPARED; CODE MIGRATION/BUILD VALIDATION PENDING
+**Status:** ANDROID SOURCE MIGRATED; BUILD/TEST VALIDATION PENDING
 
 ## Confirmed
 
-- Destination repository exists and is public: `wildanarwani8-oss/RENAISSANCE-VIDEO-IMAGE-ENGINEERING`.
-- Destination main branch initially contained only an MIT LICENSE.
-- Selected source snapshot and its tree were inspected read-only.
-- Source snapshot: `595f0ca2642220bb12cbaa2f37ce6b0af76e5558`.
-- Historical source CI run `51291000055` passed on 2026-12-23.
-- Source tree has 165 files, including 74 Android workspace files.
-- The source includes Android renderer/MP4 export and GPU-worker protocol foundations.
-- The source's Kaggle smoke test is synthetic-only; real segmentation and accepted production art are not confirmed.
+- Destination repository: `wildanarwani8-oss/RENAISSANCE-VIDEO-IMAGE-ENGINEERING` (public).
+- Working branch: `ainun/independent-mvp30-foundation`.
+- Latest checkpoint commit: `7b4933271f7ea887be012c7c5b3525414776d281`.
+- Product blueprint and MVP30 roadmap are committed on the working branch.
+- 74 files under `apps/android/` were migrated from source snapshot `595f0ca2642220bb12cbaa2f37ce6b0af76e5558`.
+- A path-and-blob-SHA comparison confirmed all 74 migrated Android files match the selected source snapshot exactly.
+- Destination currently has 83 tracked files, including the pre-existing MIT LICENSE and seven project documentation files.
+- Source repository was inspected read-only and was not modified.
+- Historical source CI run `51291000055` passed on 2026-12-23. This is not destination CI evidence.
+- The Kaggle smoke-test notebook is synthetic-only; real segmentation and accepted production art are not confirmed.
 
 ## Not yet verified
 
-- Android code migration into this destination repository.
-- Destination Gradle build and unit-test result.
+- Android Gradle build and unit tests in the destination repository.
+- Destination CI workflow.
 - Real image-engine segmentation/reconstruction.
 - Real AI lip-sync/animation engine integrated into the Android workflow.
 - Production-ready Pak Guru Aidan asset pack and 24-layer exports.
@@ -27,15 +29,15 @@
 
 ## Risks / gates
 
-- Preserve the source boundary: do not import LYCEUM academy web/backend code into this independent product.
+- Keep LYCEUM academy web/backend code outside this independent product.
 - Keep mobile identity and token scaffolding dormant until a dedicated security review.
 - Do not transfer private character art to cloud workers without approval for the exact provider and purpose.
 - Do not enable paid GPU or paid provider fallback without explicit approval.
-- Keep source repository unchanged.
+- Keep the source repository unchanged.
 
 ## Next steps
 
-1. Complete the Android-only source migration.
-2. Add destination CI and run build/unit tests.
-3. Review any migration conflicts and document exact changes.
-4. Start MVP30 Day 1–3 only after migration checkpoint review.
+1. Add destination CI for Android build and unit tests.
+2. Run the Android build and unit tests; report exact results.
+3. Review any failures before changing source code.
+4. Begin MVP30 implementation only after the migration/build checkpoint is reviewed.
