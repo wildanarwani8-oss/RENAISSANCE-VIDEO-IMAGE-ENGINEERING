@@ -1,0 +1,108 @@
+{
+  "experiment_id": "AIDAN-SEGMENTATION-EXPERIMENT-001",
+  "status": "GPU_WORKER_REQUIRED_BEFORE_DECOMPOSITION",
+  "source": {
+    "filename": "Aidan-FullBody-900x1200-Alignment-Proof.png",
+    "sha256": "01f1ee5ddf8f98aae165ea32f6f7fb09bd2042bac01ddcc7ed99e619122f51c8",
+    "width": 900,
+    "height": 1200,
+    "format": "RGBA",
+    "transparent_pixels": 773749,
+    "opaque_pixels": 281207,
+    "partial_alpha_pixels": 25044,
+    "foreground_bbox": [
+      223,
+      1,
+      677,
+      1190
+    ],
+    "sha256_verified_from_mounted_upload": true
+  },
+  "runtime_check": {
+    "python": "3.13.5",
+    "pytorch": "2.10.0+cpu",
+    "cuda": false,
+    "opencv": "4.13.0",
+    "ram_mb": 6090
+  },
+  "identity_constraints": {
+    "preserve_original_identity": true,
+    "no_redesign": true,
+    "no_manual_body_part_creation": true
+  },
+  "acceptance": {
+    "canvas": [
+      900,
+      1200
+    ],
+    "semantic_layers": 24,
+    "transparent_png_each": true,
+    "same_canvas_alignment": true,
+    "back_to_front_order": true,
+    "occluded_anatomy_inpainting": true,
+    "identity_and_composite_qc": true,
+    "model_revision_weight_hash_license_provenance": true
+  },
+  "candidates": [
+    {
+      "name": "See-through",
+      "decision": "BLOCKED_CURRENT_RUNTIME",
+      "role": "Primary decomposition candidate",
+      "reason": "Official pipeline requires approximately 12-16 GB VRAM; quantized option still targets about 8 GB VRAM. Current worker has CPU-only PyTorch and no CUDA.",
+      "limitation": "Does not perform complete rigging."
+    },
+    {
+      "name": "2DAutoRigger",
+      "decision": "NOT_READY_WITHOUT_PLUGIN_SETUP",
+      "role": "Secondary rigging candidate",
+      "reason": "Core has no ML segmentation model; adapters and model weights are separate and have independent licenses.",
+      "limitation": "Contains a human review/refine gate."
+    },
+    {
+      "name": "AnimeSeg ONNX",
+      "decision": "CANDIDATE_FOR_CPU_MATTE_ONLY",
+      "role": "Low-resource preliminary foreground matte",
+      "reason": "CPU-oriented ONNX segmentation can estimate a character matte but does not generate semantic 24-part layers or reconstruct hidden anatomy.",
+      "limitation": "Not sufficient for rig asset acceptance."
+    }
+  ],
+  "explicit_non_claims": [
+    "AnimeSeg has not been run on Aidan; it is not the right primary model because the source already has alpha.",
+    "No semantic layer segmentation has passed.",
+    "No 24-layer pack exists.",
+    "No hidden anatomy reconstruction has passed.",
+    "No rig pivots have been accepted.",
+    "No Android device MP4 test has completed."
+  ],
+  "candidate_assessment": [
+    {
+      "name": "AnimeSeg ONNX",
+      "decision": "REJECT_FOR_AIDAN_LAYER_DECOMPOSITION",
+      "reason": "The supplied Aidan source already contains an RGBA alpha matte. This model is a foreground/background segmentation model, not semantic body-part decomposition or hidden-anatomy reconstruction.",
+      "model_license": "Apache-2.0 listed by ONNX community model card",
+      "model_file_size": "176 MB FP32; quantized variants are listed separately",
+      "role": "Not needed for current source; optional future matte repair only."
+    },
+    {
+      "name": "See-through",
+      "decision": "PRIMARY_DECOMPOSITION_CANDIDATE_GPU_BLOCKED",
+      "reason": "Official project decomposes a single anime illustration into inpainted semantic layers and inferred draw order, up to 23 layers. Standard inference requires about 12-16 GB VRAM at 1280 resolution; NF4 path targets about 8 GB. Current runtime is CPU-only with about 6 GB RAM.",
+      "limitation": "23-layer output is not guaranteed to match the project's canonical 24-layer manifest. It does not provide complete deformation rigging."
+    },
+    {
+      "name": "2DAutoRigger",
+      "decision": "DOWNSTREAM_RIGGING_CANDIDATE_WITH_REVIEW_GATE",
+      "reason": "Core is Apache-2.0 but has no ML segmentation itself. Parts, matte, pose, and inpaint functions come from separately licensed plugins and separate model weights. Workflow includes a refine gate before slicing.",
+      "limitation": "Cannot be treated as unattended full automation until refine gate is automated and quality-tested."
+    }
+  ],
+  "acceptance_gates": [
+    "Run See-through on exact source SHA-256 recorded here, using an approved GPU worker.",
+    "Record actual semantic layer count and map every output layer to the canonical rig contract; do not fabricate missing layers.",
+    "Produce transparent PNG layers with exact 900x1200 alignment and inferred draw order.",
+    "Reconstruct occluded anatomy and inspect all hidden regions for plausible continuity.",
+    "Composite the layers and compare against the two canonical visual references.",
+    "Measure rig pivots from accepted anatomy and review them before rig integration.",
+    "Record immutable model revision, weight SHA-256, all applicable licenses, runtime, and QC evidence."
+  ]
+}
