@@ -1,0 +1,55 @@
+{
+  "package": "SadTalker POC-01 to POC-03A report archive",
+  "status": "archived-report-only",
+  "prepared_date": "2026-12-31",
+  "project": "RENAISSANCE VIDEO AND IMAGE ENGINEERING",
+  "repository_path": "docs/evidence/sadtalker-poc-01-to-03a/",
+  "source_environment": {
+    "platform": "Kaggle",
+    "project_path": "/kaggle/working/SadTalker",
+    "python": "/kaggle/working/sadtalker-official-py311/bin/python",
+    "torch": "2.8.0+cu128",
+    "cuda": true,
+    "gpu": "Tesla T4",
+    "gpu_memory_gb_reported": 15.64
+  },
+  "poc_results": {
+    "POC-01": "PASS",
+    "POC-02": "PASS",
+    "POC-03A": "PASS_READ_ONLY_AUDIT",
+    "end_to_end_readiness": "PARTIAL"
+  },
+  "known_artifacts": [
+    {
+      "path": "checkpoints/SadTalker_V0.0.2_256.safetensors",
+      "size_mb_reported": 691.48,
+      "sha256": null,
+      "note": "File reported present; hash not recorded in the supplied audit."
+    },
+    {
+      "path": "checkpoints/mapping_00229-model.pth.tar",
+      "size_mb_reported": 148.32,
+      "sha256": null,
+      "note": "File reported present; compatibility with active config not yet verified."
+    },
+    {
+      "path": "gfpgan/weights/alignment_WFLW_4HG.pth",
+      "size_mb_reported": 184.7,
+      "sha256": "bbfd137307a4c7debd5c283b9b0ce539466cee417ac0a155e184d857f9f2899c"
+    },
+    {
+      "path": "gfpgan/weights/detection_Resnet50_Final.pth",
+      "size_mb_reported": 104.43,
+      "sha256": "6d1de9c2944f2ccddca5f5e010ea5ae64a39845a86311af6fdf30841b0a5a16d"
+    }
+  ],
+  "not_included": [
+    "Kaggle notebook file",
+    "raw Kaggle execution logs",
+    "SadTalker source tree",
+    "model weights",
+    "private character portraits or audio",
+    "generated video outputs"
+  ],
+  "evidence_boundary": "Report-level reconstruction from recorded conversation and pasted audit output; not a raw source/artifact backup."
+}
